@@ -154,7 +154,7 @@ Clone the repository and install the Python dependencies:
 git clone https://github.com/markxbrooks/pymosflm.git
 cd pymosflm
 
-pip install numpy h5py fabio matplotlib pillow opencv-python-headless PySide6
+pip install numpy h5py fabio matplotlib pillow opencv-python-headless PySide6 scipy picoui
 ```
 
 The repository URL and directory above retain the current `pymosflm` name. Update them if the GitHub repository is renamed.
