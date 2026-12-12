@@ -1,0 +1,88 @@
+# workflow log (compatible with Python configparser)
+
+[workflow]
+host: Mac.lan
+platform: macOS-26.3.1-arm64-arm-64bit
+cwd: /private/tmp/claude-501/-Users-brooks-projects-ElMo/4312b720-b1ea-4b34-94e0-adbe787715bf/scratchpad
+prog: /Applications/ccp4-9/Frameworks/Python.framework/Versions/3.9/lib/python3.9/site-packages/dimple/__main__.py
+args:
+ --no-hetatm
+ -f
+ png
+ /Applications/ccp4-9/examples/data/deuterolysin.mtz
+ /Applications/ccp4-9/examples/data/deuterolysin_zn.pdb
+ /private/tmp/claude-501/-Users-brooks-projects-ElMo/4312b720-b1ea-4b34-94e0-adbe787715bf/scratchpad/dimple_deu
+output_dir: /private/tmp/claude-501/-Users-brooks-projects-ElMo/4312b720-b1ea-4b34-94e0-adbe787715bf/scratchpad/dimple_deu
+CCP4: /Applications/ccp4-9
+CCP4_SCR: /tmp/brooks
+version: 2.6.2
+#      ### Dimple v2.6.2. Problems and suggestions: ccp4.github.io/dimple ###
+# 
+# MTZ (1.0A)            P 1 21 1     (38.43, 34.76, 60.28,  90, 106.03, 90)
+# 4dd31e60cd1b1319c53d5798fe5b012d /Applications/ccp4-9/examples/data/deuterolysin_zn.pdb
+data_file: /Applications/ccp4-9/examples/data/deuterolysin.mtz
+pdb_files: ["/Applications/ccp4-9/examples/data/deuterolysin_zn.pdb"]
+# 
+# deuterolysin_zn.pdb                (38.43, 34.76, 60.28,  90, 106.03, 90)
+# 
+# Removed 0 HETATM atoms
+
+[rwcontents]
+start_time: 2026-10-24 11:14:23
+input: end
+prog: /Applications/ccp4-9/bin/rwcontents
+args: XYZIN prepared.pdb
+end_time: 2026-10-24 11:14:23
+info: 1 x 0kDa (+ 0kDa het) in 77nm3, 100% solvent
+stdout: 01-rwcontents.log
+aa_count: 0
+water_count: 0.0
+volume: 77399.75
+weight: 224.108
+total_weight: 224.108
+Vm: 345.37
+solvent_percent: 99.64386020789298
+num_mol: 1
+# 
+# Hmm... 99.6% of solvent or incomplete model
+# 
+# Different unit cells.
+#  Volume of asu: 50.0% of model asu.
+# 
+# 50% solvent for 70, 30% for 98 components.
+
+[phaser]
+start_time: 2026-10-24 11:14:23
+input: MODE MR_AUTO
+  SEARCH METHOD FAST
+  SEARCH DEEP OFF
+  ENSEMBLE p PDBFILE "prepared.pdb" IDENTITY 100
+  ENSEMBLE p HETATOM ON
+  SEARCH ENSEMBLE p NUM 98
+  HKLIN "/Applications/ccp4-9/examples/data/deuterolysin.mtz"
+  LABIN F=F SIGF=SIGF
+  SGALTERNATIVE SELECT ALL
+  ROOT phaser
+  SOLUTION TEMPLATE original_model
+  SOLUTION 6DIM ENSE p EULER 0 0 0 FRAC 0 0 0
+  RESOLUTION AUTO HIGH 2.0
+  COMPOSITION PROTEIN MW 224.108000 NUMBER 98
+  KILL TIME 180
+  PURGE ROT NUM 7
+  PURGE TRA NUM 20
+  PURGE RNP NUM 10
+  RESOLUTION HIGH 3.25
+  end
+prog: /Applications/ccp4-9/bin/phaser
+args: 
+end_time: 2026-10-24 11:14:23
+info: [automated molecular replacement]
+stdout: 02-phaser.log
+error: INPUT ERROR: No scattering in coordinate file
+exit_status: 65
+# 
+# INPUT ERROR: No scattering in coordinate file
+# 
+# Giving up.
+# Error: No phaser solution..
+# 

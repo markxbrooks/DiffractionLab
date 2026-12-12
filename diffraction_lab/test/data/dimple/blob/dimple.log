@@ -1,0 +1,260 @@
+# workflow log (compatible with Python configparser)
+
+[workflow]
+host: Mac.lan
+platform: macOS-26.3.1-arm64-arm-64bit
+cwd: /private/tmp/claude-501/-Users-brooks-projects-ElMo/4312b720-b1ea-4b34-94e0-adbe787715bf/scratchpad
+prog: /Applications/ccp4-9/Frameworks/Python.framework/Versions/3.9/lib/python3.9/site-packages/dimple/__main__.py
+args:
+ -f
+ png
+ /Applications/ccp4-9/examples/data/insulin.mtz
+ /private/tmp/claude-501/-Users-brooks-projects-ElMo/4312b720-b1ea-4b34-94e0-adbe787715bf/scratchpad/dimple_in/insulin_cut.pdb
+ /private/tmp/claude-501/-Users-brooks-projects-ElMo/4312b720-b1ea-4b34-94e0-adbe787715bf/scratchpad/dimple_blob
+output_dir: /private/tmp/claude-501/-Users-brooks-projects-ElMo/4312b720-b1ea-4b34-94e0-adbe787715bf/scratchpad/dimple_blob
+CCP4: /Applications/ccp4-9
+CCP4_SCR: /tmp/brooks
+version: 2.6.2
+#      ### Dimple v2.6.2. Problems and suggestions: ccp4.github.io/dimple ###
+# 
+# MTZ (1.8A)            I 2 3        (77.63, 77.63, 77.63,  90, 90, 90)
+# 32d7711e6c13abbe0c03743b72eeafe5 /private/tmp/claude-501/-Users-brooks-projects-ElMo/4312b720-b1ea-4b34-94e0-adbe787715bf/scratchpad/dimple_in/insulin_cut.pdb
+data_file: /Applications/ccp4-9/examples/data/insulin.mtz
+pdb_files: ["/private/tmp/claude-501/-Users-brooks-projects-ElMo/4312b720-b1ea-4b34-94e0-adbe787715bf/scratchpad/dimple_in/insulin_cut.pdb"]
+# 
+# insulin_cut.pdb       I 21 3       (77.90, 77.90, 77.90,  90, 90, 90)
+
+[rwcontents]
+start_time: 2026-10-24 11:14:32
+input: end
+prog: /Applications/ccp4-9/bin/rwcontents
+args: XYZIN ini.pdb
+end_time: 2026-10-24 11:14:32
+info: 24 x 5kDa (+ 1kDa het) in 473nm3, 71% solvent
+stdout: 01-rwcontents.log
+aa_count: 46
+water_count: 72.76
+volume: 472729.156
+weight: 4601.698
+total_weight: 5912.489
+Vm: 4.28
+solvent_percent: 71.26168224299066
+num_mol: 24
+
+[pointless]
+start_time: 2026-10-24 11:14:32
+input: TOLERANCE 5
+  end
+prog: /Applications/ccp4-9/bin/pointless
+args: HKLIN /Applications/ccp4-9/examples/data/insulin.mtz HKLOUT reindexed.mtz XYZIN ini.pdb
+end_time: 2026-10-24 11:14:33
+info: resol. 1.82 A   #refl:  7007
+stdout: 02-pointless.log
+resol: 1.822
+refl_ref: 7189
+alt_reindex: [{"op": "[h,k,l]", "cc": 0.356, "cell_deviat": 0.27}, {"op": "[-k,h,l]", "cc": 0.122, "cell_deviat": 0.27}]
+output_cell: (77.63, 77.63, 77.63, 90.0, 90.0, 90.0)
+refl_out: 7007
+# 
+#     [h,k,l]    CC: 0.356    cell diff: 0.3A
+# 
+#     [-k,h,l]   CC: 0.122    cell diff: 0.3A
+# 
+# reindexed MTZ         I 21 3       (77.63, 77.63, 77.63,  90, 90, 90)
+# 
+# Rigid-body refinement with resolution 3.5 A, 10 cycles.
+#  1.6 waters/aa.
+
+[refmac5 rigid]
+start_time: 2026-10-24 11:14:33
+input: labin FP=F SIGFP=SIGF
+  refinement type rigidbody resolution 15 3.5
+  rigidbody ncycle 10
+  end
+prog: /Applications/ccp4-9/bin/refmac5
+args: HKLIN reindexed.mtz HKLOUT refmacRB.mtz XYZIN ini.pdb XYZOUT refmacRB.pdb
+end_time: 2026-10-24 11:14:34
+info: 10/10   R  0.2969  ->  0.2944
+stdout: 03-refmac5_rigid.log
+ncyc: 10
+cycle: 10
+iter_overall_r: [0.2969, 0.2941, 0.2947, 0.2945, 0.2943, 0.2945, 0.2947, 0.2945, 0.2945, 0.2945, 0.2944]
+overall_r: 0.2944
+ini_overall_r: 0.2969
+# 
+# No MR for R < 0.4.
+# 
+# Replace free-R flags
+#  (repeatably)
+
+[unique]
+start_time: 2026-10-24 11:14:34
+input: cell 77.9 77.9 77.9 90 90 90
+  symmetry 'I 2 3'
+  resolution 1.000
+  labout F=F_UNIQUE SIGF=SIGF_UNIQUE
+  end
+prog: /Applications/ccp4-9/bin/unique
+args: HKLOUT unique.mtz
+end_time: 2026-10-24 11:14:34
+stdout: 04-unique.log
+
+[freerflag]
+start_time: 2026-10-24 11:14:34
+input: end
+prog: /Applications/ccp4-9/bin/freerflag
+args: HKLIN unique.mtz HKLOUT free.mtz
+end_time: 2026-10-24 11:14:34
+stdout: 05-freerflag.log
+
+[cad]
+start_time: 2026-10-24 11:14:34
+input: labin file 1 E1=IMEAN E2=SIGIMEAN E3=F E4=SIGF
+  labin file 2 E1=FreeR_flag
+  sysab_keep
+  reso overall 1000.0 1.82249
+  end
+prog: /Applications/ccp4-9/bin/cad
+args: HKLIN1 reindexed.mtz HKLIN2 free.mtz HKLOUT prepared.mtz
+end_time: 2026-10-24 11:14:35
+info: #refl  7125 -> 7125
+stdout: 06-cad.log
+refl_in1: 7125
+refl_out: 7125
+# 
+# Restrained refinement, 4+8 cycles.
+
+[refmac5 jelly]
+start_time: 2026-10-24 11:14:35
+input: labin FP=F SIGFP=SIGF FREE=FreeR_flag
+  make newligand continue
+  refinement type restrained
+  weight auto
+  ridge distance sigma 0.01
+  make hydrogen no
+  ncycle 4
+  end
+prog: /Applications/ccp4-9/bin/refmac5
+args: HKLIN prepared.mtz HKLOUT jelly.mtz XYZIN refmacRB.pdb XYZOUT jelly.pdb
+end_time: 2026-10-24 11:14:40
+info:  4/4   R/Rfree  0.2946/0.3060  ->  0.2702/0.2817
+stdout: 07-refmac5_jelly.log
+ncyc: 4
+cycle: 4
+iter_overall_r: [0.2946, 0.2798, 0.2742, 0.2717, 0.2702]
+overall_r: 0.2702
+ini_overall_r: 0.2946
+free_r: 0.2817
+ini_free_r: 0.306
+iter_free_r: [0.306, 0.2912, 0.2867, 0.2835, 0.2817]
+rmsBOND: [0.0228, 0.013, 0.0113, 0.0108, 0.0107]
+rmsANGL: [1.873, 1.88, 1.907, 1.917, 1.921]
+rmsCHIRAL: [0.13, 0.114, 0.114, 0.116, 0.117]
+# 
+#     RMS:   bond 0.023 -> 0.011   angle 1.87 -> 1.92   chiral 0.13 -> 0.12
+
+[refmac5 restr]
+start_time: 2026-10-24 11:14:40
+input: labin FP=F SIGFP=SIGF FREE=FreeR_flag
+  make newligand continue
+  refinement type restrained
+  weight auto
+  ncycle 8
+  end
+prog: /Applications/ccp4-9/bin/refmac5
+args: HKLIN prepared.mtz HKLOUT final.mtz XYZIN jelly.pdb XYZOUT final.pdb
+end_time: 2026-10-24 11:14:48
+info:  8/8   R/Rfree  0.2663/0.2840  ->  0.2517/0.2914
+stdout: 08-refmac5_restr.log
+ncyc: 8
+cycle: 8
+iter_overall_r: [0.2663, 0.2595, 0.2562, 0.2545, 0.2537, 0.2524, 0.2521, 0.2519, 0.2517]
+overall_r: 0.2517
+ini_overall_r: 0.2663
+free_r: 0.2914
+ini_free_r: 0.284
+iter_free_r: [0.284, 0.2903, 0.2922, 0.2934, 0.2955, 0.2945, 0.2945, 0.2925, 0.2914]
+rmsBOND: [0.0107, 0.0098, 0.0097, 0.0094, 0.0093, 0.0091, 0.009, 0.0089, 0.0088]
+rmsANGL: [1.921, 1.748, 1.723, 1.718, 1.72, 1.728, 1.74, 1.748, 1.755]
+rmsCHIRAL: [0.117, 0.094, 0.092, 0.092, 0.093, 0.093, 0.094, 0.093, 0.093]
+# 
+#     RMS:   bond 0.011 -> 0.009   angle 1.92 -> 1.75   chiral 0.12 -> 0.09
+
+[find-blobs]
+start_time: 2026-10-24 11:14:48
+prog: /Applications/ccp4-9/bin/find-blobs
+args: -c -s0.8 final.mtz final.pdb
+end_time: 2026-10-24 11:14:48
+info: Blob scores: 445
+stdout: 09-find-blobs.log
+blobs: [[16.14, 38.55, 22.94]]
+scores: [444.9]
+density_info: Density std.dev: 0.234, cut-off: 0.187 e/A^3 (0.8 sigma)
+center: (21.08, 38.17, 29.03)
+# 
+# Rendering density blob at (16.1, 38.5, 22.9)
+
+[coot]
+start_time: 2026-10-24 11:15:08
+input: #!/usr/bin/env coot
+  # python script for coot - generated by dimple
+  set_nomenclature_errors_on_read("ignore")
+  import inspect, os
+  this_file = inspect.getfile(inspect.currentframe())
+  this_dir = os.path.dirname(os.path.abspath(this_file))
+  molecule = read_pdb(os.path.join(this_dir, "final.pdb"))
+  set_rotation_centre(16.14, 38.55, 22.94)
+  set_zoom(30.)
+  set_view_quaternion(-0.0722681, -0.939485, 0, 0.33488)
+  refl = os.path.join(this_dir, "final.mtz")
+  map21 = make_and_draw_map(refl, "FWT", "PHWT", "", 0, 0)
+  map11 = make_and_draw_map(refl, "DELFWT", "PHDELWT", "", 0, 1)
+  
+  set_rotation_centre(16.14, 38.55, 22.94)
+  set_zoom(30.)
+  set_view_quaternion(-0.0722681, -0.939485, 0, 0.33488)
+  graphics_draw() # this is needed only for coot in --no-graphics mode
+  raster3d("blob1v1.r3d")
+  set_view_quaternion(-0.0511013, -0.42752, -0.0511013, 0.901112)
+  graphics_draw() # this is needed only for coot in --no-graphics mode
+  raster3d("blob1v2.r3d")
+  set_view_quaternion(0.185695, -0.664316, 0.664316, 0.287897)
+  graphics_draw() # this is needed only for coot in --no-graphics mode
+  raster3d("blob1v3.r3d")
+  coot_real_exit(0)
+prog: /Applications/ccp4-9/bin/coot
+args: --python --no-graphics --no-guano
+end_time: 2026-10-24 11:15:12
+info: stdout:  236 lines stderr: 5 lines
+stdout: 10-coot.log
+stderr: 10-coot.err
+
+[render]
+start_time: 2026-10-24 11:15:12
+stdin: blob1v1.r3d
+prog: /Applications/ccp4-9/bin/render
+args: -png blob1v1.png
+end_time: 2026-10-24 11:15:13
+info:  blob1v1.png
+stderr: 11-render.log
+
+[render 2]
+start_time: 2026-10-24 11:15:13
+stdin: blob1v2.r3d
+prog: /Applications/ccp4-9/bin/render
+args: -png blob1v2.png
+end_time: 2026-10-24 11:15:14
+info:  blob1v2.png
+stderr: 12-render.log
+
+[render 3]
+start_time: 2026-10-24 11:15:14
+stdin: blob1v3.r3d
+prog: /Applications/ccp4-9/bin/render
+args: -png blob1v3.png
+end_time: 2026-10-24 11:15:15
+info:  blob1v3.png
+stderr: 13-render.log
+# 
+# To see it in Coot run /private/tmp/claude-501/-Users-brooks-projects-ElMo/4312b720-b1ea-4b34-94e0-adbe787715bf/scratchpad/dimple_blob/coot.sh
+# 

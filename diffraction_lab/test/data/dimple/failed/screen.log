@@ -1,0 +1,14 @@
+
+     ### Dimple v2.6.2. Problems and suggestions: ccp4.github.io/dimple ###
+MTZ (1.0A)            P 1 21 1     (38.43, 34.76, 60.28,  90, 106.03, 90)
+deuterolysin_zn.pdb                (38.43, 34.76, 60.28,  90, 106.03, 90)
+Removed 0 HETATM atoms
+  1 rwcontents       0.0s  1 x 0kDa (+ 0kDa het) in 77nm3, 100% solvent
+Hmm... 99.6% of solvent or incomplete model
+Different unit cells. Volume of asu: 50.0% of model asu.
+50% solvent for 70, 30% for 98 components.
+  2 phaser           0.5s  [automated molecular replacement]               
+INPUT ERROR: No scattering in coordinate file
+Giving up.
+Error: No phaser solution..
+
