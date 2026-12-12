@@ -66,7 +66,7 @@ from diffraction_lab.pointless_runner import (
     is_identity_reindex,
     run_pointless,
 )
-from diffraction_lab.jobs.jobs_tab import JobsTab
+from diffraction_lab.jobs.jobs_tab import add_jobs_tab
 from diffraction_lab.jobs.service import SCHEDARRAY_DB_NAME, JobService, use_schedarray
 from diffraction_lab.processing_sweep import Frames, ProcessingSweep
 from diffraction_lab.processinglab_charts import IntegrationChartsWidget, StrategyCanvas
@@ -475,16 +475,16 @@ class ProcessingLabWindow(ProcessingWindowBase):
 
     def _build_jobs_tab(self) -> None:
         """SchedArray history of this dataset's ProcessingLab, Pointless and Aimless jobs."""
-        self.jobs_tab = JobsTab(
-            self,
-            service_provider=self._job_service,
-            work_dir_provider=lambda: self._s.folder,
+        self.jobs_tab = add_jobs_tab(
+            self.tabs,
+            self._job_service,
             tool_filters=(("All", None), ("ProcessingLab", "processinglab"), ("Pointless", "pointless"),
                           ("Aimless", "aimless"), ("Dimple", "dimple")),
+            scope_provider=lambda: self._s.folder,
+            scope_label="This session only",
+            scope_tooltip="Only show jobs from the current session folder.",
+            on_open_log=self._show_job_log,
         )
-        self.jobs_tab.work_dir_only.setText("This session only")
-        self.jobs_tab.open_log_requested.connect(self._show_job_log)
-        self.tabs.addTab(self.jobs_tab, "Jobs")
 
     # ========================================================= dataset
 
@@ -1023,7 +1023,8 @@ class ProcessingLabWindow(ProcessingWindowBase):
     def on_job_ended(self) -> None:
         """Re-enable the buttons; show the finished job in the Jobs tab."""
         self._update_enabled()
-        self.jobs_tab.refresh()
+        if self.jobs_tab is not None:
+            self.jobs_tab.refresh()
 
     # ----- SchedArray jobs
 
@@ -1058,11 +1059,14 @@ class ProcessingLabWindow(ProcessingWindowBase):
         service = self._job_service()
         return None if service is None else JobQueue(service, self._s.folder.name if self._s.folder else None)
 
-    def _show_job_log(self, log_path: object) -> None:
-        """Follow a job's log in a terminal window."""
+    def _show_job_log(self, log_path: Path) -> None:
+        """Follow a job's log in a terminal window.
+
+        :param log_path: The job's log file
+        """
         if self._terminal is None:
             self._terminal = TerminalLogViewer(self, title=f"DiffractionLab Terminal — {self.engine.label}")
-        self._terminal.set_log_file(Path(str(log_path)), reload=True)
+        self._terminal.set_log_file(log_path, reload=True)
         self._terminal.show()
         self._terminal.raise_()
 

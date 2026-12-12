@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
 from PySide6.QtCore import QObject, QThread, Qt, QUrl, Signal
@@ -151,10 +152,11 @@ from diffraction_lab.reflection_viewer_launch import launch_reflection_viewer
 from diffraction_lab.summary_vs_resolution import open_summary_vs_resolution_from_work_dir
 from diffraction_lab.terminal_log_viewer import TerminalLogViewer
 
-try:
-    from diffraction_lab.jobs.jobs_tab import JobsTab
-except ImportError:  # pragma: no cover
-    JobsTab = None  # type: ignore[misc, assignment]
+from diffraction_lab.jobs.jobs_tab import add_jobs_tab
+from diffraction_lab.jobs.service import JobService
+
+if TYPE_CHECKING:
+    from schedarray.ui import JobsTab
 
 logger = logging.getLogger(__name__)
 
@@ -1454,14 +1456,20 @@ class ProcessingWizard(ProcessingWindowBase):
         self._dimple_tab_index = self.pipeline_tabs.addTab(self._dimple_tab, "8. Dimple")
 
         # ----- Tab: Jobs (SchedArray history) -----
-        if JobsTab is not None:
-            self._jobs_tab = JobsTab(
-                self,
-                work_dir_provider=self._jobs_work_dir,
-                prepare_service=self._prepare_schedarray_service,
-            )
-            self._jobs_tab.open_log_requested.connect(self._on_jobs_open_log)
-            self.pipeline_tabs.addTab(self._jobs_tab, "Jobs")
+        self._jobs_tab = add_jobs_tab(
+            self.pipeline_tabs,
+            self._jobs_service,
+            tool_filters=(
+                ("All", None),
+                ("DIALS", "dials"),
+                ("Pointless", "pointless"),
+                ("MOSFLM", "mosflm"),
+            ),
+            scope_provider=self._jobs_work_dir,
+            scope_label="This work dir only",
+            scope_tooltip="Only show jobs for the current Processing work directory.",
+            on_open_log=self._on_jobs_open_log,
+        )
 
         # ----- Shared footer -----
         self.status_label = QLabel("Ready.")
@@ -2812,10 +2820,24 @@ class ProcessingWizard(ProcessingWindowBase):
         else:
             configure_job_service_for_work_dir(self._resolve_dials_work_dir())
 
-    def _on_jobs_open_log(self, log_path: object) -> None:
-        """Open a job log from the Jobs tab in the terminal viewer."""
-        path = Path(str(log_path))
-        self.follow_dials_log(path)
+    def _jobs_service(self) -> JobService | None:
+        """The Jobs tab's service: the shared one, bound to this dataset's DB.
+
+        :return: The service, or ``None`` when SchedArray is switched off
+        """
+        from diffraction_lab.jobs.service import get_job_service, use_schedarray
+
+        if not use_schedarray():
+            return None
+        self._prepare_schedarray_service()
+        return get_job_service()
+
+    def _on_jobs_open_log(self, log_path: Path) -> None:
+        """Open a job log from the Jobs tab in the terminal viewer.
+
+        :param log_path: The job's log file
+        """
+        self.follow_dials_log(log_path)
 
     def _refresh_jobs_tab(self) -> None:
         """Refresh the SchedArray Jobs tab if present."""
