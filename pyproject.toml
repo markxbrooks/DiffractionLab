@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=77.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["diffraction_lab*"]
+# ``src`` is the legacy iMosflm Tcl tree, not Python, and must stay out.
+exclude = ["src*", "diffraction_lab.test.data*"]
+
+[project]
+name = "diffraction_lab"
+version = "0.1.0"
+description = "Diffraction image viewing, indexing and reflection tools for macromolecular crystallography."
+readme = "README.md"
+authors = [
+    { name = "Mark Brooks", email = "mark.x.brooks@gmail.com" }
+]
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = [
+    "PySide6",
+    "numpy",
+    "matplotlib",
+    "h5py",
+    "scipy",
+    "PyYAML",
+    "Pillow",
+    "gemmi",
+    "decologr",
+]
+
+[project.optional-dependencies]
+# Sibling checkouts, installed editable rather than from PyPI.
+ui = ["picoui"]
+molecular = ["molib"]
+scheduling = ["schedarray"]
+mx = ["mxlib"]
+# DIALS and its stack ship through CCP4 / conda, not PyPI. Declared so the
+# extra documents them, but never required for a plain install.
+dials = ["dxtbx", "dials", "fabio"]
+vision = ["opencv-python"]
+dev = ["pytest", "pytest-cov"]
+
+[project.urls]
+Homepage = "https://github.com/markxbrooks/DiffractionLab"
+Source = "https://github.com/markxbrooks/DiffractionLab"
+Issues = "https://github.com/markxbrooks/DiffractionLab/issues"
