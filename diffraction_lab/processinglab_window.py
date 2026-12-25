@@ -196,9 +196,6 @@ class _Session:
     pointless: PointlessRunResult | None = None
     aimless: AimlessRunResult | None = None
 
-
-
-
 class ProcessingLabWindow(ProcessingWindowBase):
     """Processing with ProcessingLab, Pointless and Aimless only
     (:attr:`ProcessingEngine.PROCESSINGLAB`)."""
