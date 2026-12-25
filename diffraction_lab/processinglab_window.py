@@ -197,6 +197,8 @@ class _Session:
     aimless: AimlessRunResult | None = None
 
 
+
+
 class ProcessingLabWindow(ProcessingWindowBase):
     """Processing with ProcessingLab, Pointless and Aimless only
     (:attr:`ProcessingEngine.PROCESSINGLAB`)."""
@@ -218,20 +220,18 @@ class ProcessingLabWindow(ProcessingWindowBase):
     # ================================================================ UI
 
     def _build_ui(self) -> None:
-        layout = QVBoxLayout(self)
-        splitter = QSplitter(Qt.Orientation.Vertical)
+
         self.tabs = QTabWidget()
-        splitter.addWidget(self.tabs)
         self.log_view = QPlainTextEdit()
         self.log_view.setReadOnly(True)
         self.log_view.setMaximumBlockCount(50000)
         self.log_view.setFont(QFont("Menlo", 10))
-        splitter.addWidget(self.log_view)
-        splitter.setSizes([520, 160])
-        layout.addWidget(splitter, stretch=1)
+        splitter = create_splitter_with_items(items=[self.tabs, self.log_view], sizes=[520, 160])
+
         self.status_label = QLabel("Ready.")
         self.status_label.setWordWrap(True)
-        layout.addWidget(self.status_label)
+
+        _layout = create_layout_with_items(vertical=True, items=[splitter, self.status_label])
 
         self._build_widgets()
         self._build_setup_tab()
