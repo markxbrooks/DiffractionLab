@@ -228,7 +228,14 @@ class ProcessingLabWindow(ProcessingWindowBase):
         self.status_label = QLabel("Ready.")
         self.status_label.setWordWrap(True)
 
-        _layout = create_layout_with_items(vertical=True, items=[splitter, self.status_label])
+        # parent=self installs the layout on the dialog. Without it the
+        # QVBoxLayout is an orphan: it owns the splitter (and so the tabs,
+        # the log view and every widget built below), and is dropped when
+        # this method returns, taking their C++ objects with it. The next
+        # touch of any of them -- refresh_dataset() reaching image_label --
+        # raises "Internal C++ object already deleted". Before 43343b5 this
+        # was QVBoxLayout(self), which parented it the same way.
+        create_layout_with_items(vertical=True, items=[splitter, self.status_label], parent=self)
 
         self._build_widgets()
         self._build_setup_tab()
